@@ -11,9 +11,7 @@ import { STAGING } from '../staging.ts';
  * a hard-coded host, which is the same failure `check-outputs.ts` now refuses
  * for canonical.
  *
- * `/search/` is disallowed for the reason it carries `noindex`: it is a box, not
- * a page. The rest of the site is open, including the markdown twins — §6 exists
- * to have them read.
+ * Crawlers must be able to fetch `/search/` to see its `noindex` tag.
  *
  * `/llms.txt` is advertised here as well as in the `Link` header nginx adds
  * (§7), because a crawler that reads robots.txt is exactly the client that will
@@ -43,7 +41,6 @@ export function GET({ site }: APIContext) {
     : [
         'User-agent: *',
         'Allow: /',
-        'Disallow: /search/',
         '',
         `Sitemap: ${new URL('/sitemap.xml', site!).href}`,
         `# Agent-readable index: ${new URL('/llms.txt', site!).href}`,

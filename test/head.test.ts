@@ -169,7 +169,12 @@ describe('what a crawler is told', () => {
     const robots = read('robots.txt');
     expect(robots).toContain(`Sitemap: ${SITE}/sitemap.xml`);
     expect(robots).toContain(`${SITE}/llms.txt`);
-    expect(robots).toContain('Disallow: /search/');
+  });
+
+  it('lets crawlers read the search page without indexing it', () => {
+    expect(read('robots.txt')).not.toMatch(/^Disallow: \/(?:search\/?)?$/m);
+    expect(meta(page('search'), 'robots')).toEqual(['noindex']);
+    expect(read('sitemap.xml')).not.toContain(`<loc>${SITE}/search/</loc>`);
   });
 
   /**
