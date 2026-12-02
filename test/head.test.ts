@@ -168,7 +168,16 @@ describe('what a crawler is told', () => {
   it('points robots.txt at an absolute sitemap and at llms.txt', () => {
     const robots = read('robots.txt');
     expect(robots).toContain(`Sitemap: ${SITE}/sitemap.xml`);
-    expect(robots).toContain(`${SITE}/llms.txt`);
+    expect(robots).toContain(`# Agent-readable index: ${SITE}/llms.txt`);
+  });
+
+  it('blocks Googlebot and Yandex from fetching Markdown mirrors and llms.txt', () => {
+    const groups = read('robots.txt').split('\n\n').filter((group) => group.startsWith('User-agent: '));
+    expect(groups).toEqual([
+      'User-agent: *\nAllow: /',
+      'User-agent: Yandex\nDisallow: /*.md$\nDisallow: /llms.txt',
+      'User-agent: Googlebot\nDisallow: /*.md$\nDisallow: /llms.txt',
+    ]);
   });
 
   it('lets crawlers read the search page without indexing it', () => {

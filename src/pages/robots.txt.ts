@@ -12,6 +12,7 @@ import { STAGING } from '../staging.ts';
  * for canonical.
  *
  * Crawlers must be able to fetch `/search/` to see its `noindex` tag.
+ * Googlebot and Yandex skip the Markdown mirrors and the agent index.
  *
  * `/llms.txt` is advertised here as well as in the `Link` header nginx adds
  * (§7), because a crawler that reads robots.txt is exactly the client that will
@@ -41,6 +42,14 @@ export function GET({ site }: APIContext) {
     : [
         'User-agent: *',
         'Allow: /',
+        '',
+        'User-agent: Yandex',
+        'Disallow: /*.md$',
+        'Disallow: /llms.txt',
+        '',
+        'User-agent: Googlebot',
+        'Disallow: /*.md$',
+        'Disallow: /llms.txt',
         '',
         `Sitemap: ${new URL('/sitemap.xml', site!).href}`,
         `# Agent-readable index: ${new URL('/llms.txt', site!).href}`,
